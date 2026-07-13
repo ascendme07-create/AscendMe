@@ -1,0 +1,1 @@
+const { scrolled, scrollY } = useScroll();
