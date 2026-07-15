@@ -1,4 +1,4 @@
-import Logo from "@/components/ui/logo";
+
 import HeroActions from "./HeroActions";
 
 export default function HeroContent() {
