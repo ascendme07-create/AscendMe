@@ -6,7 +6,7 @@ import { FadeIn } from "@/components/animations";
 
 export default function Hero() {
   return (
-    <section className="relative flex min-h-screen items-center overflow-hidden">
+   <section className="relative flex min-h-screen items-center overflow-hidden pt-24 lg:pt-28">
 
       <HeroBackground />
 

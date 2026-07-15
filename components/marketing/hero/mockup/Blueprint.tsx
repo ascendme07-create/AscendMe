@@ -1,6 +1,10 @@
-﻿"use client";
+"use client";
 
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import BlueprintHeader from "./BlueprintHeader";
+import BlueprintProgress from "./BlueprintProgress";
+import BlueprintStats from "./BlueprintStats";
+import BlueprintTasks from "./BlueprintTasks";
 
 export default function Blueprint() {
   const mouseX = useMotionValue(0);
@@ -10,8 +14,8 @@ export default function Blueprint() {
   const smoothX = useSpring(mouseX, springConfig);
   const smoothY = useSpring(mouseY, springConfig);
 
-  const rotateX = useTransform(smoothY, [-0.5, 0.5], ["12deg", "-12deg"]);
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], ["-12deg", "12deg"]);
+  const rotateX = useTransform(smoothY, [-0.5, 0.5], ["8deg", "-8deg"]);
+  const rotateY = useTransform(smoothX, [-0.5, 0.5], ["-8deg", "8deg"]);
 
   const handleMouseMove = (e: React.MouseEvent) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -38,34 +42,27 @@ export default function Blueprint() {
       }}
       className="relative h-[560px] w-[360px] cursor-pointer"
     >
-      {/* Ambient Glow */}
       <div className="absolute inset-0 rounded-[28px] bg-gradient-to-br from-[#D4AF37]/20 via-transparent to-[#F26A8D]/20 blur-3xl opacity-50" />
 
-      {/* Book Container */}
-      <div className="relative h-full rounded-[28px] border border-white/10 bg-gradient-to-br from-slate-900 via-slate-950 to-black shadow-[0_40px_80px_rgba(0,0,0,0.45)] overflow-hidden">
-        
-        {/* Cover Content */}
-        <div className="absolute inset-0 p-8 flex flex-col justify-between">
+      <div className="relative flex h-full flex-col justify-between rounded-[28px] border border-white/10 bg-gradient-to-br from-slate-900 via-slate-950 to-black p-8 shadow-[0_40px_80px_rgba(0,0,0,0.45)] overflow-hidden">
+
+        <div className="space-y-8">
+          <BlueprintHeader />
+
           <div>
-            <span className="rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-widest text-[#D4AF37]">
-              ASCEND BLUEPRINT
-            </span>
-            <h2 className="mt-8 text-4xl font-bold text-white">ASCEND</h2>
-            <p className="mt-2 text-sm text-slate-400">
-              Wealth<br />
-              Health & Wellness<br />
-              Relationships
+            <h2 className="text-4xl font-bold text-white">ASCEND</h2>
+            <p className="mt-1 text-xs uppercase tracking-widest text-slate-500">
+              90 Day Transformation
             </p>
           </div>
-          <div className="text-xs uppercase tracking-widest text-slate-500">
-            90 DAYS • EDITION 1
-          </div>
+
+          <BlueprintProgress label="Week 1 Progress" percent={70} />
+
+          <BlueprintStats />
         </div>
 
-        {/* Page Edges Detail */}
-        <div className="absolute right-[-8px] top-4 h-[94%] w-2 rounded-r-xl bg-slate-300/20" />
-        <div className="absolute right-[-14px] top-8 h-[88%] w-2 rounded-r-xl bg-white/10" />
-        <div className="absolute right-[-20px] top-12 h-[82%] w-2 rounded-r-xl bg-white/5" />
+        <BlueprintTasks />
+
       </div>
     </motion.div>
   );
