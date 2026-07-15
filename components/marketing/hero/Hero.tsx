@@ -1,6 +1,7 @@
 import Container from "@/components/ui/primitives/Container";
 import HeroBackground from "./HeroBackground";
 import HeroContent from "./HeroContent";
+import Blueprint from "./mockup";
 import { FadeIn } from "@/components/animations";
 
 export default function Hero() {
@@ -10,11 +11,19 @@ export default function Hero() {
       <HeroBackground />
 
       <Container>
+        <div className="grid items-center gap-16 lg:grid-cols-2">
 
-        <FadeIn>
-          <HeroContent />
-        </FadeIn>
+          <FadeIn>
+            <HeroContent />
+          </FadeIn>
 
+          <FadeIn delay={0.25}>
+            <div className="flex justify-center lg:justify-end">
+              <Blueprint />
+            </div>
+          </FadeIn>
+
+        </div>
       </Container>
 
     </section>

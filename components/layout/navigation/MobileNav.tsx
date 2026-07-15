@@ -1,59 +1,52 @@
-"use client";
+﻿'use client';
 
-import { useState } from "react";
-import { Menu } from "lucide-react";
-import Logo from "@/components/ui/logo";
-import NavLinks from "./NavLinks";
-import CTAButton from "./CTAButton";
-import { Button } from "@/components/ui/button";
+import { useState } from 'react';
+import { Menu } from 'lucide-react';
+import Logo from '@/components/ui/logo';
+import NavLinks from './NavLinks';
+import CTAButton from './CTAButton';
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@/components/ui/sheet";
+} from '@/components/ui/sheet';
 
 export default function MobileNav() {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="lg:hidden flex h-full flex-1 items-center justify-between">
-      {/* Logo */}
-      <Logo size={32} showText={true} />
+    <div className='flex h-full flex-1 items-center justify-between lg:hidden'>
+      <Logo size={32} showText />
 
-      {/* Trigger */}
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetTrigger asChild>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Open navigation menu"
-          >
-            <Menu className="h-6 w-6 text-white" />
-          </Button>
+        <SheetTrigger
+          className='flex h-10 w-10 items-center justify-center rounded-md hover:bg-white/10 transition-colors'
+          aria-label='Open navigation menu'
+        >
+          <Menu className='h-6 w-6 text-white' />
         </SheetTrigger>
 
-        {/* Content */}
-        <SheetContent side="right" className="w-full sm:w-[400px]">
-          <SheetHeader className="mb-10">
-            <SheetTitle className="flex items-center gap-3">
-              <Logo size={32} showText={true} />
+        <SheetContent
+          side='right'
+          className='w-full sm:w-[400px] bg-[#08111f] border-l border-white/10'
+        >
+          <SheetHeader className='mb-10'>
+            <SheetTitle>
+              <Logo size={32} />
             </SheetTitle>
           </SheetHeader>
 
-          <nav className="flex flex-col gap-6 mb-10">
+          <div className='flex flex-col gap-6'>
             <NavLinks
               mobile
               onItemClick={() => setOpen(false)}
             />
-          </nav>
+          </div>
 
-          <div className="mt-auto">
-            <CTAButton
-              onClick={() => setOpen(false)}
-              className="w-full"
-            />
+          <div className='mt-auto pt-8'>
+            <CTAButton onClick={() => setOpen(false)} />
           </div>
         </SheetContent>
       </Sheet>
