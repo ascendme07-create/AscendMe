@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Container from "@/components/ui/primitives/Container";
 import { ArrowRight } from "lucide-react";
 
@@ -25,14 +26,20 @@ export default function CTA() {
 
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
 
-              <button className="rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F7D66A] px-8 py-4 font-semibold text-black transition hover:scale-[1.02]">
+              <Link
+                href="/checkout/membership"
+                className="rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F7D66A] px-8 py-4 font-semibold text-black transition hover:scale-[1.02]"
+              >
                 Join Membership
-              </button>
+              </Link>
 
-              <button className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-8 py-4 font-semibold text-white transition hover:bg-white/10">
+              <Link
+                href="#pricing"
+                className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-8 py-4 font-semibold text-white transition hover:bg-white/10"
+              >
                 Explore Blueprints
                 <ArrowRight className="h-4 w-4" />
-              </button>
+              </Link>
 
             </div>
 

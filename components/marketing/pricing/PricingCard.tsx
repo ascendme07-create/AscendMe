@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import ProductHighlights from "./ProductHighlights";
@@ -13,6 +14,7 @@ export default function PricingCard({ product }: PricingCardProps) {
   const buttonLabel = product.featured
     ? "Join Ascend Membership"
     : "Explore Blueprint";
+  const href = `/checkout/${product.id}`;
 
   return (
     <motion.article
@@ -53,8 +55,8 @@ export default function PricingCard({ product }: PricingCardProps) {
 
       <ProductHighlights highlights={product.highlights} />
 
-      <button
-        type="button"
+      <Link
+        href={href}
         className={`mt-8 flex w-full items-center justify-center gap-2 rounded-full px-5 py-4 text-sm font-semibold transition-all duration-300 ${
           product.featured
             ? "bg-gradient-to-r from-[#D4AF37] to-[#F7D66A] text-black hover:scale-[1.02] hover:shadow-[0_10px_35px_rgba(212,175,55,0.25)]"
@@ -63,7 +65,7 @@ export default function PricingCard({ product }: PricingCardProps) {
       >
         {buttonLabel}
         <ArrowRight className="h-4 w-4" />
-      </button>
+      </Link>
     </motion.article>
   );
 }
