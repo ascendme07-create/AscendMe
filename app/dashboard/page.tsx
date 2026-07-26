@@ -3,9 +3,21 @@ import { signOut } from "@/lib/auth/actions";
 import { SignOutButton } from "@/components/dashboard/SignOutButton";
 
 const blueprints = [
-  { name: "Wealth Blueprint", description: "Build financial confidence.", href: "/checkout/wealth-blueprint" },
-  { name: "Health Blueprint", description: "Strengthen body and mind.", href: "/checkout/health-blueprint" },
-  { name: "Relationships Blueprint", description: "Build stronger connections.", href: "/checkout/relationships-blueprint" },
+  {
+    name: "Wealth Blueprint",
+    description: "Practical systems for budgeting, saving, investing, and income growth.",
+    status: "Shipping first",
+  },
+  {
+    name: "Health Blueprint",
+    description: "Sustainable routines for movement, nutrition, sleep, and wellbeing.",
+    status: "Queued for Edition 1",
+  },
+  {
+    name: "Relationships Blueprint",
+    description: "Stronger communication, trust, and meaningful connections.",
+    status: "Queued for Edition 1",
+  },
 ];
 
 export default async function DashboardPage() {
@@ -34,19 +46,28 @@ export default async function DashboardPage() {
       <div className="px-6">
         <h2 className="text-4xl font-bold">Welcome back, {name}.</h2>
         <p className="mt-4 text-lg text-slate-400">
-          Your 90-day transformation starts here. Select a Blueprint to begin.
+          Welcome as a founding member. Your Blueprints unlock as each one ships —
+          thank you for building AscendMe with us.
         </p>
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {blueprints.map((bp) => (
-            <a
+            <div
               key={bp.name}
-              href={bp.href}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-8 transition hover:border-[#D4AF37]/40 hover:bg-white/[0.06]"
+              className="rounded-2xl border border-white/10 bg-white/[0.03] p-8"
             >
               <h3 className="text-xl font-semibold">{bp.name}</h3>
               <p className="mt-2 text-sm text-slate-400">{bp.description}</p>
-            </a>
+              <span
+                className={`mt-6 inline-block rounded-full border px-3 py-1 text-xs font-medium ${
+                  bp.status === "Shipping first"
+                    ? "border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]"
+                    : "border-white/10 bg-white/5 text-slate-400"
+                }`}
+              >
+                {bp.status}
+              </span>
+            </div>
           ))}
         </div>
       </div>

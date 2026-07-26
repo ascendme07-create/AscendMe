@@ -3,6 +3,8 @@ import { isPaypalConfigured } from "@/lib/payments/config";
 import { getPayable } from "@/lib/payments/config";
 import { createOrder, markOrderPaid } from "@/lib/orders";
 import { getRequestUser } from "@/lib/auth/user";
+import { rateLimit } from "@/lib/security/rate-limit";
+import { paypalBodySchema } from "@/lib/security/schemas";
 
 const SANDBOX_API = "https://api-m.sandbox.paypal.com";
 const LIVE_API = "https://api-m.paypal.com";
@@ -31,17 +33,27 @@ async function paypalAccessToken() {
 }
 
 export async function POST(request: Request) {
+  const limited = rateLimit(request, { windowMs: 60_000, max: 20 });
+  if (limited) {
+    return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
+  }
+
   if (!isPaypalConfigured()) {
     return NextResponse.json({ error: "PayPal is not configured." }, { status: 503 });
   }
 
-  let body: { action: string; productId?: string; orderId?: string };
+  let raw: unknown;
   try {
-    body = await request.json();
+    raw = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
 
+  const parsed = paypalBodySchema.safeParse(raw);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid request." }, { status: 400 });
+  }
+  const body = parsed.data;
   const payable = body.productId ? getPayable(body.productId) : null;
 
   // ── create ──────────────────────────────────────────────────────
