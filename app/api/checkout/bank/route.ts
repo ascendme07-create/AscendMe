@@ -2,17 +2,29 @@ import { NextResponse } from "next/server";
 import { isBankConfigured, getPayable } from "@/lib/payments/config";
 import { createOrder } from "@/lib/orders";
 import { getRequestUser } from "@/lib/auth/user";
+import { rateLimit } from "@/lib/security/rate-limit";
+import { productIdSchema } from "@/lib/security/schemas";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
+  const limited = rateLimit(request, { windowMs: 60_000, max: 8 });
+  if (limited) {
+    return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
+  }
+
   if (!isBankConfigured()) {
     return NextResponse.json({ error: "Bank transfer is not configured." }, { status: 503 });
   }
 
   const formData = await request.formData();
-  const productId = String(formData.get("productId") ?? "");
-  const payable = getPayable(productId);
+  const parsed = productIdSchema.safeParse(String(formData.get("productId") ?? ""));
+  if (!parsed.success) {
+    return NextResponse.redirect(
+      new URL("/?error=" + encodeURIComponent("Invalid product."), request.url),
+    );
+  }
+  const payable = getPayable(parsed.data);
   if (!payable) {
     return NextResponse.redirect(
       new URL("/?error=" + encodeURIComponent("Unknown product."), request.url),
