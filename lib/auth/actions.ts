@@ -43,6 +43,7 @@ export async function signUp(prev: AuthState, formData: FormData): Promise<AuthS
   void prev;
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
+  const name = String(formData.get("name") ?? "").trim();
 
   if (!email || !password) {
     return { error: "Enter your email and password." };
@@ -62,7 +63,10 @@ export async function signUp(prev: AuthState, formData: FormData): Promise<AuthS
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo: `${origin}/auth/callback` },
+    options: {
+      emailRedirectTo: `${origin}/auth/callback`,
+      data: name ? { name } : undefined,
+    },
   });
 
   if (error) {
@@ -80,5 +84,5 @@ export async function signOut() {
   if (supabase) {
     await supabase.auth.signOut();
   }
-  redirect("/login");
+  redirect("/auth/login");
 }
