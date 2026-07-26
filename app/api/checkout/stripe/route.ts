@@ -1,0 +1,71 @@
+import { NextResponse } from "next/server";
+import { headers } from "next/headers";
+import { getStripe, isStripeConfigured } from "@/lib/stripe/server";
+import { getPayable } from "@/lib/payments/config";
+import { createOrder } from "@/lib/orders";
+import { getRequestUser } from "@/lib/auth/user";
+
+export async function POST(request: Request) {
+  if (!isStripeConfigured()) {
+    return NextResponse.json({ error: "Stripe is not configured." }, { status: 503 });
+  }
+
+  const formData = await request.formData();
+  const productId = String(formData.get("productId") ?? "");
+  const payable = getPayable(productId);
+
+  if (!payable) {
+    return NextResponse.redirect(new URL("/?error=" + encodeURIComponent("Unknown product."), request.url));
+  }
+
+  const user = await getRequestUser();
+  const headerList = await headers();
+  const origin = headerList.get("origin") ?? new URL(request.url).origin;
+
+  // Create the pending order first, so the webhook can match it by session id.
+  let orderId: string | undefined;
+  try {
+    const order = await createOrder({
+      userId: user?.id ?? null,
+      email: user?.email ?? null,
+      productId: payable.product.id,
+      productTitle: payable.product.title,
+      amountCents: payable.amountCents,
+      currency: payable.currency,
+      provider: "stripe",
+    });
+    orderId = order.id;
+  } catch {
+    // Storage optional — allow purchase to proceed even if orders aren't configured.
+  }
+
+  const stripe = getStripe();
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+    line_items: [
+      {
+        quantity: 1,
+        price_data: {
+          currency: payable.currency,
+          unit_amount: payable.amountCents,
+          product_data: { name: payable.product.title },
+        },
+      },
+    ],
+    success_url: `${origin}/checkout/success`,
+    cancel_url: `${origin}/checkout/${payable.product.id}`,
+    metadata: {
+      product_id: payable.product.id,
+      order_id: orderId ?? "",
+      user_id: user?.id ?? "",
+    },
+  });
+
+  if (!session.url) {
+    return NextResponse.redirect(
+      new URL(`/checkout/${payable.product.id}?error=` + encodeURIComponent("Could not start Stripe checkout."), request.url),
+    );
+  }
+
+  return NextResponse.redirect(session.url, 303);
+}
