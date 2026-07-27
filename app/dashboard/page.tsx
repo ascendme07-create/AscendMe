@@ -1,24 +1,14 @@
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/lib/auth/actions";
 import { SignOutButton } from "@/components/dashboard/SignOutButton";
+import { blueprintList } from "@/data/blueprints";
 
-const blueprints = [
-  {
-    name: "Wealth Blueprint",
-    description: "Practical systems for budgeting, saving, investing, and income growth.",
-    status: "Shipping first",
-  },
-  {
-    name: "Health Blueprint",
-    description: "Sustainable routines for movement, nutrition, sleep, and wellbeing.",
-    status: "Queued for Edition 1",
-  },
-  {
-    name: "Relationships Blueprint",
-    description: "Stronger communication, trust, and meaningful connections.",
-    status: "Queued for Edition 1",
-  },
-];
+const pillarGradients: Record<string, string> = {
+  wealth: "from-[#D4AF37] to-[#F7D66A]",
+  health: "from-[#2ECC71] to-[#73F5A5]",
+  relationships: "from-[#F26A8D] to-[#FFB2C4]",
+};
 
 export default async function DashboardPage() {
   const supabase = await createClient();
@@ -35,8 +25,7 @@ export default async function DashboardPage() {
     <section className="min-h-screen bg-[#08111f] text-white">
       <header className="flex items-center justify-between px-6 py-6">
         <p className="text-sm text-slate-400">
-          Signed in as{" "}
-          <span className="text-[#D4AF37]">{user?.email}</span>
+          Signed in as <span className="text-[#D4AF37]">{user?.email}</span>
         </p>
         <form action={signOut}>
           <SignOutButton />
@@ -50,25 +39,60 @@ export default async function DashboardPage() {
           thank you for building AscendMe with us.
         </p>
 
+        <div className="mt-6">
+          <Link
+            href="/blueprints"
+            className="inline-block rounded-full bg-gradient-to-r from-[#D4AF37] to-[#F7D66A] px-7 py-3 text-sm font-semibold text-black transition hover:scale-[1.02]"
+          >
+            Open my Blueprints
+          </Link>
+        </div>
+
         <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {blueprints.map((bp) => (
-            <div
-              key={bp.name}
-              className="rounded-2xl border border-white/10 bg-white/[0.03] p-8"
-            >
-              <h3 className="text-xl font-semibold">{bp.name}</h3>
-              <p className="mt-2 text-sm text-slate-400">{bp.description}</p>
-              <span
-                className={`mt-6 inline-block rounded-full border px-3 py-1 text-xs font-medium ${
-                  bp.status === "Shipping first"
-                    ? "border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]"
-                    : "border-white/10 bg-white/5 text-slate-400"
-                }`}
+          {blueprintList.map((bp) => {
+            const available = bp.status === "available";
+            const inner = (
+              <>
+                <div
+                  className={`mb-3 inline-flex rounded-full bg-gradient-to-r ${pillarGradients[bp.id] ?? "from-white to-slate-300"} px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-black`}
+                >
+                  {bp.title}
+                </div>
+                <p className="text-lg font-semibold text-white">{bp.tagline}</p>
+                <p className="mt-2 text-sm text-slate-400">{bp.promise}</p>
+                <div className="mt-6">
+                  <span
+                    className={`inline-block rounded-full border px-3 py-1 text-xs font-medium ${
+                      available
+                        ? "border-[#D4AF37]/40 bg-[#D4AF37]/10 text-[#D4AF37]"
+                        : "border-white/10 bg-white/5 text-slate-400"
+                    }`}
+                  >
+                    {available
+                      ? `${bp.modules.length} modules · available`
+                      : "Shipping in Edition 1"}
+                  </span>
+                </div>
+              </>
+            );
+
+            return available ? (
+              <Link
+                key={bp.id}
+                href={`/blueprints/${bp.id}`}
+                className="block h-full rounded-2xl border border-white/10 bg-white/[0.03] p-8 transition hover:border-[#D4AF37]/40 hover:bg-white/[0.06]"
               >
-                {bp.status}
-              </span>
-            </div>
-          ))}
+                {inner}
+              </Link>
+            ) : (
+              <div
+                key={bp.id}
+                className="block h-full rounded-2xl border border-white/5 bg-white/[0.01] p-8 opacity-70"
+              >
+                {inner}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
