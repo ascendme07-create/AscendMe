@@ -12,6 +12,7 @@
 | Auth (Supabase SSR) | ✅ Complete — login, signup, dashboard guard, sign-out |
 | Checkout (4 providers) | ✅ Complete — Stripe, PayPal, Pioneer, Bank Transfer |
 | Orders + admin reconciliation | ✅ Complete |
+| **Payments resilience** (retry, idempotency, redelivery) | ✅ Complete this push — `lib/security/retry.ts` + webhook/idempotency hardening |
 | **Blueprint content (the product)** | ⚠️ Not yet built (Wealth ships first) |
 | Member retention surfaces | ⚠️ Scaffolded this push — welcome home + email hook, no ESP bolt-on yet |
 | AI Coach | ❌ Deferred — *not promised* to members (removed from membership highlights) |
@@ -55,6 +56,16 @@ What we deliberately **do not** build now: forums, gamification, badges-with-no-
 - **RLS on `orders`**: users may read/insert their own rows; only the service role may flip status to `paid`/`refunded`. See `supabase/orders.sql`.
 - **Webhook verification**: Stripe signature verified from raw body; PayPal verified via `/v1/notifications/verify-webhook-signature`. Both return 400 on any mismatch.
 - **Admin gate**: server-side `getUser()` + case-insensitive `ADMIN_EMAIL` comparison; the reconcile server action re-checks admin before writing.
+- **HTTP security headers (`next.config.ts`)**: CSP, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, Permissions-Policy (camera/mic/geo off), HSTS. CSP forbids `'unsafe-eval'` in production (dev only permits it for React 19 error overlays), and locks `script`/`connect`/`frame`/`form-action` to the known origins (self, Stripe, PayPal, Supabase). `form-action` is env-driven: set `NEXT_PUBLIC_SITE_URL` to the production origin (e.g. `https://ascendme.com`) in `.env.local` and it's appended at build time; `localhost` is appended in dev only, so the Stripe 303 to `checkout.stripe.com` never gets blocked on prod the way a leftover hardcoded localhost would.
+
+## Resilience — payments survive transient failure
+
+A payment is fragile by default: a provider 429, a 502, or a 200ms network blip at the wrong moment can either drop a webhook (order stays `pending` forever) or duplicate a checkout session. The resilience layer makes those survivable without changing the success-path code shape.
+
+- **Outbound retry (`lib/security/retry.ts`).** `withRetry` wraps the raw `fetch` calls to PayPal (token, create-order, capture, webhook-verify) with bounded exponential backoff + 0–50% jitter. It honors `Retry-After` (seconds or HTTP-date) as a floor, caps any single delay at 4s, and retries only on `[408,425,429,500,502,503,504]`. Non-retryable 4xx (400/401/403) surface immediately — retrying a bad-token request just burns budget. `rateLimit()` is the *inbound* gate (we respond 429); `withRetry` is the *outbound* survival (we ride out a provider's 429/5xx). Server only — never imported into a Client Component.
+- **Stripe idempotency.** `stripe.checkout.sessions.create` is called with an `Idempotency-Key` derived from the DB `orderId` (`Stripe-…`). The Stripe SDK retries 5xx/409 internally, but without a key a post-blip retry could create a *second* Checkout Session — a duplicate, not a replay. With the key, a retried `create` reuses the same Stripe object. On a thrown server-side Stripe error, the route redirects the buyer back to `/checkout/[id]?error=…` instead of 500-ing.
+- **PayPal webhook redelivery.** The webhook no longer swallows a `markOrderPaid` failure: it returns `500` so PayPal redelivers the event rather than the order staying `pending`. Redelivery is safe because `markOrderPaid` filters on `status = 'pending'` (`lib/orders.ts`) — a replay after a prior success updates zero rows and no-ops. The webhook's own outbound token/verify calls run through `withRetry`, so a transient 529 from PayPal during verification is backed off, not dropped.
+- **Order-row idempotency (DB).** `external_session_id` (Stripe session id / PayPal order id / bank ref) is the natural key: `markOrderPaid` updates only the row matching that id *and* `status = 'pending'`, so the same webhook delivered twice marks paid exactly once.
 
 ## Tech choices & why
 
@@ -62,7 +73,7 @@ What we deliberately **do not** build now: forums, gamification, badges-with-no-
 - **Supabase (auth + Postgres).** Single vendor for identity and the orders store; RLS keeps row-level safety so the service role stays the only privileged writer.
 - **Stripe + PayPal hosted.** Minimizes PCI scope and surface; webhooks are the source of truth for `paid`.
 - **Pioneer / Bank Transfer modeled as pending orders.** Honest about manual reconciliation; the owner fulfills from `/admin/orders`.
-- **Graceful degradation.** Any unconfigured provider is hidden, not crashed (see `lib/payments/config.ts`). The platform runs with zero, one, or all four providers.
+- **Graceful degradation.** Any unconfigured provider is hidden, not crashed (see `lib/payments/config.ts`). The platform runs with zero, one, or all four providers. A `warnOnPlaceholders()` guard fires at boot if any owned env var still holds a `PASTE_…_HERE` value (which would otherwise pass the "is configured" check and crash at runtime), and `npm run check:secrets` fails the build/deploy if any placeholder survives.
 
 ## Deferred (named, not hidden)
 

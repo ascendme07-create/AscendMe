@@ -4,6 +4,7 @@ import { getPayable } from "@/lib/payments/config";
 import { createOrder, markOrderPaid } from "@/lib/orders";
 import { getRequestUser } from "@/lib/auth/user";
 import { rateLimit } from "@/lib/security/rate-limit";
+import { withRetry } from "@/lib/security/retry";
 import { paypalBodySchema } from "@/lib/security/schemas";
 
 const SANDBOX_API = "https://api-m.sandbox.paypal.com";
@@ -19,14 +20,16 @@ async function paypalAccessToken() {
   const pass = process.env.PAYPAL_CLIENT_SECRET;
   if (!user || !pass) throw new Error("PayPal client id/secret missing");
 
-  const res = await fetch(`${baseUrl()}/v1/oauth2/token`, {
-    method: "POST",
-    headers: {
-      Authorization: "Basic " + Buffer.from(`${user}:${pass}`).toString("base64"),
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: "grant_type=client_credentials",
-  });
+  const res = await withRetry(() =>
+    fetch(`${baseUrl()}/v1/oauth2/token`, {
+      method: "POST",
+      headers: {
+        Authorization: "Basic " + Buffer.from(`${user}:${pass}`).toString("base64"),
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      body: "grant_type=client_credentials",
+    }),
+  );
   const data = await res.json();
   if (!res.ok) throw new Error(`PayPal auth failed: ${data?.error_description ?? res.status}`);
   return data.access_token as string;
@@ -84,27 +87,29 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: (e as Error).message }, { status: 502 });
     }
 
-    const res = await fetch(`${baseUrl()}/v2/checkout/orders`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "Content-Type": "application/json",
-        "PayPal-Request-Id": orderId ?? `ascend-${payable.product.id}`,
-      },
-      body: JSON.stringify({
-        intent: "CAPTURE",
-        purchase_units: [
-          {
-            amount: {
-              currency_code: payable.currency.toUpperCase(),
-              value: (payable.amountCents / 100).toFixed(2),
+    const res = await withRetry(() =>
+      fetch(`${baseUrl()}/v2/checkout/orders`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+          "PayPal-Request-Id": orderId ?? `ascend-${payable.product.id}`,
+        },
+        body: JSON.stringify({
+          intent: "CAPTURE",
+          purchase_units: [
+            {
+              amount: {
+                currency_code: payable.currency.toUpperCase(),
+                value: (payable.amountCents / 100).toFixed(2),
+              },
+              description: payable.product.title,
+              custom_id: orderId ?? payable.product.id,
             },
-            description: payable.product.title,
-            custom_id: orderId ?? payable.product.id,
-          },
-        ],
+          ],
+        }),
       }),
-    });
+    );
     const data = await res.json();
     if (!res.ok) {
       return NextResponse.json({ error: data?.message ?? "PayPal order creation failed" }, { status: 502 });
@@ -123,10 +128,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: (e as Error).message }, { status: 502 });
     }
 
-    const res = await fetch(`${baseUrl()}/v2/checkout/orders/${body.orderId}/capture`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    });
+    const res = await withRetry(() =>
+      fetch(`${baseUrl()}/v2/checkout/orders/${body.orderId}/capture`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      }),
+    );
     const data = await res.json();
     if (!res.ok) {
       return NextResponse.json({ error: data?.message ?? "PayPal capture failed" }, { status: 502 });
