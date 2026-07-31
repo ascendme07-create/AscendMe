@@ -48,8 +48,11 @@ create policy "Users can insert own orders"
   with check (auth.uid() = user_id);
 
 -- Users may NOT update status themselves — only the service role (webhooks/admin) can.
+-- The UPDATE policy below allows a user to edit other columns on their own row but
+-- pins status: NEW.status must equal OLD.status, so no one can self-mark "paid".
+-- Service-role writes (webhooks, /admin) bypass RLS entirely and are unaffected.
 drop policy if exists "Users can update own orders except status" on public.orders;
 create policy "Users can update own orders except status"
   on public.orders for update
   using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  with check (auth.uid() = user_id AND NEW.status = OLD.status);

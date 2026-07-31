@@ -52,26 +52,51 @@ export async function POST(request: Request) {
   }
 
   const stripe = getStripe();
-  const session = await stripe.checkout.sessions.create({
-    mode: "payment",
-    line_items: [
+
+  // Idempotency-Key: the Stripe SDK retries 5xx/409 internally (≤2× by
+  // default), but without a key a retried `sessions.create` could create a
+  // second Checkout Session — a duplicate, not a replay. Using the DB
+  // `orderId` (when present) makes a post-blip retry reuse the same Stripe
+  // object. `Stripe-` prefix keeps the id readable in the dashboard.
+  const idempotencyKey = orderId ?? `ascend-stripe-${payable.product.id}`;
+
+  let session;
+  try {
+    session = await stripe.checkout.sessions.create(
       {
-        quantity: 1,
-        price_data: {
-          currency: payable.currency,
-          unit_amount: payable.amountCents,
-          product_data: { name: payable.product.title },
+        mode: "payment",
+        line_items: [
+          {
+            quantity: 1,
+            price_data: {
+              currency: payable.currency,
+              unit_amount: payable.amountCents,
+              product_data: { name: payable.product.title },
+            },
+          },
+        ],
+        success_url: `${origin}/checkout/success`,
+        cancel_url: `${origin}/checkout/${payable.product.id}`,
+        metadata: {
+          product_id: payable.product.id,
+          order_id: orderId ?? "",
+          user_id: user?.id ?? "",
         },
       },
-    ],
-    success_url: `${origin}/checkout/success`,
-    cancel_url: `${origin}/checkout/${payable.product.id}`,
-    metadata: {
-      product_id: payable.product.id,
-      order_id: orderId ?? "",
-      user_id: user?.id ?? "",
-    },
-  });
+      { idempotencyKey },
+    );
+  } catch {
+    // Server-side Stripe errors (429/5xx after the SDK's own retries,
+    // invalid request, network) surface here. Redirect with an error so the
+    // buyer sees a message rather than a 500 crash.
+    return NextResponse.redirect(
+      new URL(
+        `/checkout/${payable.product.id}?error=` +
+          encodeURIComponent("Could not start Stripe checkout. Please try again."),
+        request.url,
+      ),
+    );
+  }
 
   if (!session.url) {
     return NextResponse.redirect(
