@@ -2,6 +2,7 @@
   | "membership"
   | "blueprint"
   | "course"
+  | "ebook"
   | "template";
 
 export type ProductCategory =
@@ -96,6 +97,43 @@ export const products: Product[] = [
       "Trust Building",
       "Emotional Intelligence",
       "Healthy Connections",
+    ],
+  },
+  // ── Shop: standalone digital products (e-books, courses). ─────────────
+  // These are sellable on their own — not Blueprints, not the membership.
+  // Swap the placeholder copy/price for real products as they're authored.
+  {
+    id: "wealth-field-guide-ebook",
+    slug: "wealth-field-guide",
+    title: "The Wealth Field Guide",
+    description:
+      "A pocket e-book companion to the Wealth Blueprint — the budget buckets, the audit prompts, and the one-page monthly card you actually use.",
+    type: "ebook",
+    category: "wealth",
+    price: 9,
+    currency: "USD",
+    featured: false,
+    highlights: [
+      "90-day budget bucket framework",
+      "One-page monthly money card",
+      "Audit prompt checklist",
+    ],
+  },
+  {
+    id: "deep-relationships-course",
+    slug: "deep-relationships",
+    title: "Deep Relationships (Course)",
+    description:
+      "A self-paced course extending the Relationships Blueprint — guided scripts for hard conversations, trust-repair drills, and a 4-week connection sprint.",
+    type: "course",
+    category: "relationships",
+    price: 39,
+    currency: "USD",
+    featured: false,
+    highlights: [
+      "Scripts for hard conversations",
+      "Trust-repair drills",
+      "4-week connection sprint",
     ],
   },
 ];
