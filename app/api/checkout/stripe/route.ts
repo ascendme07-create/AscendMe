@@ -8,7 +8,9 @@ import { rateLimit } from "@/lib/security/rate-limit";
 import { productIdSchema } from "@/lib/security/schemas";
 
 export async function POST(request: Request) {
-  const limited = rateLimit(request, { windowMs: 60_000, max: 12 });
+  // Pre-launch: raised to 100/min/IP so founding buyers never trip it, while an
+  // abuse script still gets a 429 backstop. Lower again if abuse appears.
+  const limited = rateLimit(request, { windowMs: 60_000, max: 100 });
   if (limited) {
     return NextResponse.json({ error: "Too many requests. Please slow down." }, { status: 429 });
   }

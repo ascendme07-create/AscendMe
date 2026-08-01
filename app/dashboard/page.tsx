@@ -35,8 +35,9 @@ export default async function DashboardPage() {
       <div className="px-6">
         <h2 className="text-4xl font-bold">Welcome back, {name}.</h2>
         <p className="mt-4 text-lg text-slate-400">
-          Welcome as a founding member. Your Blueprints unlock as each one ships —
-          thank you for building AscendMe with us.
+          Welcome as a founding member. Your three Edition 1 Blueprints are live —
+          Wealth, Health, and Relationships, each a 90-day system you run. Thank
+          you for building AscendMe with us.
         </p>
 
         <div className="mt-6">

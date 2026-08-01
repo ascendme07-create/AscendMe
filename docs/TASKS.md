@@ -13,9 +13,11 @@ Operational task list. Owner: the platform operator (you). `Claude`-prefix rows 
 
 ## This sprint — the product behind the paywall
 
-- [ ] Author Wealth Blueprint content (the first 90-day module)
-- [ ] Wire `/dashboard` welcome story to which Blueprint ships first + founding co-build framing
+- [x] Author Blueprint content — all three 90-day systems written (Wealth, Health, Relationships)
+- [x] Paywall: `/blueprints/[pillar]` gates on a paid order — `membership` (all 3) or `{pillar}-blueprint` (own pillar)
+- [x] Honest Edition-1 copy: success page, dashboard, product highlights, docs reflect all three live (no stale "ships first")
 - [ ] Email opt-in surface (data shape in Supabase; no ESP yet)
+
 
 ## Hygiene
 

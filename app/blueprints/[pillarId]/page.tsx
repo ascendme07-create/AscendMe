@@ -1,9 +1,16 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { getBlueprint } from "@/data/blueprints";
+import { getBlueprint, type PillarId } from "@/data/blueprints";
+import { getOrdersForUser } from "@/lib/orders";
 
 export const dynamic = "force-dynamic";
+
+// A product id maps to a pillar by convention: "wealth" → "wealth-blueprint".
+// The $97 "membership" is the bundle that unlocks all three pillars.
+function pillarProductId(pillarId: PillarId): string {
+  return `${pillarId}-blueprint`;
+}
 
 export default async function BlueprintPage({
   params,
@@ -14,16 +21,29 @@ export default async function BlueprintPage({
   const blueprint = getBlueprint(pillarId);
   if (!blueprint) notFound();
 
-  // Auth gate: Blueprints are founding-member content behind the paywall.
-  // Dashboard guards auth separately, but this route is reachable by URL, so
-  // it enforces its own guard — you must be signed in to read a Blueprint.
+  // Auth gate: you must be signed in to read a Blueprint. The route is
+  // reachable by URL (not only via the dashboard), so it enforces its own gate.
+  let userId: string | null = null;
   try {
     const supabase = await createClient();
     const { data } = await supabase.auth.getUser();
-    if (!data.user) redirect("/auth/login");
+    userId = data.user?.id ?? null;
+    if (!userId) redirect("/auth/login");
   } catch {
     redirect("/auth/login");
   }
+
+  // Paywall: a Blueprint is read only by a member who paid for it. Entitlement
+  // is granted by (a) the "membership" bundle ($97, all three pillars) or
+  // (b) this pillar's own "{pillar}-blueprint" product ($19). Both surface as
+  // `status: "paid"` order rows via getOrdersForUser (service-role read).
+  // A logged-in user who owns neither is sent to buy the pillar product.
+  const orders = await getOrdersForUser(userId);
+  const entitled =
+    orders.some((o) => o.product_id === "membership") ||
+    orders.some((o) => o.product_id === pillarProductId(blueprint.id));
+  if (!entitled) redirect(`/checkout/${pillarProductId(blueprint.id)}`);
+
 
   // Edition-1 honesty: an un-authored pillar cannot be read even by a member.
   // We reserve the route but point them at the honest "shipping" state instead

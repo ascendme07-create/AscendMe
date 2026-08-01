@@ -8,8 +8,8 @@ export const dynamic = "force-dynamic";
  * Post-purchase retention surface.
  *
  * Members don't just pay — they stay. This page is the first thing a buyer sees
- * after Stripe/PayPal, so it grounds them in what they now own, what ships next,
- * and how to get into the platform:
+ * after Stripe/PayPal, so it grounds them in what they now own and how to get
+ * into the platform:
  *  - Signed in  -> "you're in, go to your board" (member home).
  *  - Guest buy   -> honest "set up your account to access" + founding framing,
  *                   so a paid guest never feels locked out.
@@ -43,8 +43,8 @@ export default async function CheckoutSuccessPage() {
           <h1 className="mt-8 text-4xl font-bold">You&rsquo;re a founding member of A.</h1>
           <p className="mt-4 text-slate-400">
             Welcome to AscendMe. You didn&rsquo;t just buy a product — you joined the
-            people building the Edition 1 Blueprints with us. Access unlocks as each
-            Blueprint ships; Wealth is first.
+            people building Edition 1 with us. Your Blueprints are live now: Wealth,
+            Health, and Relationships, each a 90-day system you run.
           </p>
 
           {signedIn ? (

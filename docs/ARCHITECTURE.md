@@ -42,9 +42,9 @@ Visitor
 
 A one-time payment is not the relationship — it's the start of it. The architecture encodes three hooks, deliberately small:
 
-1. **Welcome / member home (`/dashboard`).** After payment, members land on a page that states honestly what they own now, which Blueprint ships first, and that they are a co-builder of Edition 1. No fabricated completeness.
+1. **Welcome / member home (`/dashboard`).** After payment, members land on a page that states honestly what they own now — all three Edition 1 Blueprints, live — and that they are a co-builder of Edition 2. No fabricated completeness.
 2. **Email hook (data shape, not an ESP bolt-on).** Members who want progression updates opt in. The shape lives in Supabase (`email_subscribers`-equivalent) and is surfaced through the welcome flow. **No third-party marketing automation is wired until there are members to email** — premature ESP integration is debt.
-3. **Honest delivery cadence ("access unlocks as each Blueprint ships").** The membership is positioned as founding co-build, not as an instantly-complete V1. This converts the *wait* into *belonging* — the members who stay are the ones who shaped the roadmap.
+3. **Honest delivery cadence.** Edition 1 (Wealth, Health, Relationships) ships complete; the membership is positioned as founding co-build of Edition 2, not as an instantly-complete forever product. This converts continued membership into *belonging* — the members who stay are the ones who shape the roadmap.
 
 What we deliberately **do not** build now: forums, gamification, badges-with-no-meaning, AI coach promises, affiliate links before trust exists. These are phase-2 revenue/engagement layers that cheapen a premium product before it earns them.
 
