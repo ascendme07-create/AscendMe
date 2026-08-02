@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>AscendMe — IG carousel slides (1080×1350, screenshot-ready)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #08111f;
+    --gold: #D4AF37;
+    --gold-light: #F7D66A;
+    --green: #2ECC71;
+    --green-light: #73F5A5;
+    --pink: #F26A8D;
+    --pink-light: #FFB2C4;
+    --white: #ffffff;
+    --slate-400: #94A3B8;
+    --slate-500: #64748B;
+    --card-border: rgba(255,255,255,0.10);
+    --card-bg: rgba(255,255,255,0.03);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #05080f;
+    font-family: "Inter", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 48px;
+    padding: 48px 16px;
+  }
+  .guide {
+    color: #64748B;
+    font-family: "Inter", sans-serif;
+    font-size: 13px;
+    text-align: center;
+    max-width: 720px;
+    line-height: 1.6;
+  }
+  .slide {
+    width: 1080px;
+    height: 1350px;
+    background: var(--bg);
+    color: var(--white);
+    position: relative;
+    overflow: hidden;
+    padding: 104px 96px;
+    display: flex;
+    flex-direction: column;
+  }
+  .eyebrow {
+    font-family: "Inter", sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    color: var(--slate-500);
+    font-size: 24px;
+    margin-bottom: 40px;
+  }
+  .headline {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    color: var(--white);
+    font-size: 96px;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+  .headline.center { text-align: center; }
+  .sub {
+    font-family: "Inter", sans-serif;
+    font-weight: 400;
+    color: var(--slate-400);
+    font-size: 44px;
+    line-height: 1.35;
+    margin-top: 32px;
+  }
+  .swipe {
+    position: absolute;
+    bottom: 56px;
+    right: 72px;
+    color: var(--slate-500);
+    font-size: 36px;
+  }
+  .gold { color: var(--gold); }
+
+  /* center stack (slide 1) */
+  .center-stack {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+  .center-sub {
+    font-family: "Inter", sans-serif;
+    color: var(--slate-400);
+    font-size: 44px;
+    margin-top: 28px;
+  }
+
+  /* pillar card (slides 3–5) */
+  .card {
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    border-radius: 28px;
+    padding: 72px 64px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .pill {
+    display: inline-block;
+    border-radius: 9999px;
+    padding: 14px 28px;
+    font-family: "Inter", sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 0.1em;
+    color: #000;
+    align-self: flex-start;
+    margin-bottom: 44px;
+  }
+  .pill.wealth   { background: linear-gradient(90deg, var(--gold),  var(--gold-light)); }
+  .pill.health   { background: linear-gradient(90deg, var(--green),var(--green-light)); }
+  .pill.relations{ background: linear-gradient(90deg, var(--pink),  var(--pink-light)); }
+  .card-title {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: 64px;
+    line-height: 1.1;
+    color: var(--white);
+  }
+  .card-body {
+    font-family: "Inter", sans-serif;
+    color: var(--slate-400);
+    font-size: 38px;
+    line-height: 1.45;
+    margin-top: 28px;
+  }
+  .card-foot {
+    margin-top: auto;
+    padding-top: 40px;
+    font-family: "Inter", sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--gold);
+    font-size: 26px;
+  }
+
+  /* CTA button-feel (slide 8) */
+  .cta-tag {
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    font-size: 84px;
+    color: var(--white);
+    text-align: center;
+  }
+  .cta-sub {
+    font-family: "Inter", sans-serif;
+    color: var(--slate-400);
+    font-size: 40px;
+    line-height: 1.4;
+    text-align: center;
+    margin-top: 28px;
+  }
+  .cta-link {
+    margin-top: 56px;
+    font-family: "Inter", sans-serif;
+    font-weight: 700;
+    color: var(--gold);
+    font-size: 40px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<p class="guide">
+  AscendMe Instagram carousel — 8 slides at <strong>1080×1350</strong> (IG 4:5).<br>
+  How to export: open this file in a browser, zoom to 100%, and screenshot each slide
+  (or use your OS screenshot tool / a Chrome extension like GoFullPage). Each <code><section class="slide"></code>
+  below is one ready screenshot. Brand tokens match the live app exactly.
+</p>
+
+<!-- SLIDE 1 — HOOK -->
+<section class="slide">
+  <div class="eyebrow">AscendMe</div>
+  <div class="center-stack">
+    <h1 class="headline center">self-improvement that doesn't peak and fade</h1>
+    <p class="center-sub">Three 90-day systems. One empire.</p>
+  </div>
+  <div class="swipe">⌄</div>
+</section>
+
+<!-- SLIDE 2 — PROBLEM -->
+<section class="slide">
+  <div class="eyebrow">The Problem</div>
+  <h1 class="headline">You do the thing for two weeks. Then it's gone.</h1>
+  <p class="sub">A course you never finish. A habit tracker you abandon. A budget that survives one paycheque. The issue isn't willpower — it's that none of them were systems.</p>
+</section>
+
+<!-- SLIDE 3 — WEALTH -->
+<section class="slide">
+  <div class="eyebrow">Wealth</div>
+  <div class="card">
+    <span class="pill wealth">WEALTH</span>
+    <h2 class="card-title">Build financial confidence — without the noise.</h2>
+    <p class="card-body">Audit your last 90 days. Bucket your money. By module three: one investment position you understand, and one new income path.</p>
+    <p class="card-foot">90-day system · $19</p>
+  </div>
+</section>
+
+<!-- SLIDE 4 — HEALTH -->
+<section class="slide">
+  <div class="eyebrow">Health</div>
+  <div class="card">
+    <span class="pill health">HEALTH</span>
+    <h2 class="card-title">Strengthen your body and mind — through systems, not willpower.</h2>
+    <p class="card-body">Movement, food, sleep, wellbeing — each reduced to a thing small enough to actually do, on the schedule you already have.</p>
+    <p class="card-foot">90-day system · $19</p>
+  </div>
+</section>
+
+<!-- SLIDE 5 — RELATIONSHIPS -->
+<section class="slide">
+  <div class="eyebrow">Relationships</div>
+  <div class="card">
+    <span class="pill relations">RELATIONSHIPS</span>
+    <h2 class="card-title">Build the connections you keep — on purpose, not by accident.</h2>
+    <p class="card-body">Communication, trust, and connection — built deliberately, with scripts and drills for the conversations you've been avoiding.</p>
+    <p class="card-foot">90-day system · $19</p>
+  </div>
+</section>
+
+<!-- SLIDE 6 — WHY IT WORKS -->
+<section class="slide">
+  <div class="eyebrow">Why It Works</div>
+  <h1 class="headline">Built to run on autopilot by day 90 — not a course you watch, a system you run.</h1>
+  <p class="sub">Each Blueprint is engineered to keep running after you stop pushing. That's the difference between momentum that peaks and a system that compounds.</p>
+</section>
+
+<!-- SLIDE 7 — EDITION 1 + EMPIRE -->
+<section class="slide">
+  <div class="center-stack">
+    <div class="eyebrow" style="text-align:center;width:100%">Edition 1</div>
+    <h1 class="headline center">All three are written, not promised.</h1>
+    <p class="center-sub">Edition 1 is done. Founding members get all three at a lifetime price — and a voice in what comes next. The first app beyond the Blueprints, EltrackMe, is coming soon.</p>
+    <p class="cta-link" style="margin-top:48px">An AscendMe product — coming soon</p>
+  </div>
+</section>
+
+<!-- SLIDE 8 — CTA -->
+<section class="slide">
+  <div class="center-stack">
+    <div class="eyebrow" style="text-align:center;width:100%">Start</div>
+    <p class="cta-tag">$19 each · $97 founding membership</p>
+    <p class="cta-sub">All three 90-day systems + founding rollover to every future Edition. No countdown, no "limited spots." Take the time you need.</p>
+    <p class="cta-link">Link in bio ↑</p>
+  </div>
+</section>
+
+</body>
+</html>
